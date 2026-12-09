@@ -1,0 +1,10 @@
+{
+  "fa": {
+    "file": "tour-fa.mp3",
+    "text": "اینجا فقط یک سایت نیست. به گنگستران شهر خوش اومدی. سه ذهن، یک مسیر؛ از ایده تا چیزی که می‌تونی تجربه‌اش کنی.\nنیما دَلیر؛ هوش مصنوعی آفلاین، خودکارسازی و دنیاهای تعاملی.\nعلیرضا بخارایی؛ توسعهٔ نرم‌افزار، زیرساخت و یادگیری امنیت سایبری.\nو مَتین؛ توسعهٔ وب، اپلیکیشن و همراهی در ارائه و تحویل پروژه.\nبا اسکرول تو، داستان ساخته می‌شه. کلمه‌ها کنار هم می‌شینن؛ هر فصل، دری تازه به دنیای تیم باز می‌کنه.\nبین پروژه‌ها بگرد. آثار رو مقایسه کن، علاقه‌مندی‌هات رو ذخیره کن و مسیر خودت رو بساز.\nبرای یک ایدهٔ تازه آماده‌ای؟ عضو مناسب رو انتخاب کن و مستقیم در تماس باش.\nسه ذهن مستقل. یک داستان مشترک. گنگستران شهر."
+  },
+  "en": {
+    "file": "tour-en.mp3",
+    "text": "Welcome to Vice Odyssey. Three minds. One direction. Meet Nima Dalir, Alireza Bokharaei and Matin. Different paths, brought together by a shared interest in building things.\nBegin with Nima. His interests include offline artificial intelligence, local language models, automation and interactive worlds. From Python and Termux to game development and three dimensional design, his chapter explores tools that do not depend on cloud services.\nNext, meet Alireza. Software development, Linux infrastructure, networking and cybersecurity learning shape his technical journey. Explore his interests in practical tools and automated workflows.\nMatin works across backends, applications, web design and interactive experiences, alongside project presentation and delivery.\nIn the project gallery, explore public repositories and profile listed work. Forks retain their labels and upstream links. Save your favourites, compare projects and assemble a presentation of your selected work.\nVisit the city workshop to drive between destinations, explore an exploded three dimensional model, experiment with shaders or direct your own chapter sequence.\nReady to collaborate? Open the contact chapter and choose a team member. Each person has their own email and contact links.\nCinematic or light. Persian or English. Choose your own route. This is only the beginning."
+  }
+}

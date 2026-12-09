@@ -1,0 +1,21 @@
+// A real fragment-shader study: layered wave, rain and brushed interference.
+export function createShaderStudio(canvas,state){
+ const gl=canvas.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});if(!gl)throw new Error('webgl-unavailable');
+ const vertex='attribute vec2 a_position;void main(){gl_Position=vec4(a_position,0.,1.);}';
+ const fragment=`precision mediump float;uniform vec2 u_resolution;uniform float u_time;uniform float u_strength;uniform float u_mode;uniform float u_palette;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ void main(){vec2 uv=gl_FragCoord.xy/u_resolution.xy;vec2 p=(gl_FragCoord.xy-.5*u_resolution.xy)/u_resolution.y;float t=u_time*.24;float v=0.;
+ if(u_mode<.5){for(int i=0;i<6;i++){float f=float(i);float wave=sin(p.x*(3.+f*.3)+t+f)*.2+cos(p.x*1.7-t*.7)*.13;v+=.009/(abs(p.y-wave+f*.045)+.014)*(1.-f*.10);}v*=.19;}
+ else if(u_mode<1.5){vec2 q=vec2(uv.x*70.+uv.y*8.,uv.y*6.-t*3.);vec2 cell=floor(q);vec2 local=fract(q);float on=step(.71,hash(vec2(cell.x,floor(cell.y*.25))));v=pow(1.-abs(local.x-.5)*2.,18.)*smoothstep(0.,.8,local.y)*on*.8;v+=exp(-length(p-vec2(.28,.14))*4.)*.18;}
+ else{float a=sin(p.x*9.+sin(p.y*4.+t)*2.);float b=cos(p.y*11.-p.x*4.+t*.8);v=pow(abs(a*b),5.)*.45+.09*abs(sin(p.x*95.+p.y*4.));}
+ vec3 base=vec3(.025,.035,.048);vec3 accent=vec3(.69,.67,.61);if(u_palette>.5&&u_palette<1.5)accent=vec3(.44,.62,.72);if(u_palette>1.5)accent=vec3(.72,.49,.56);float vignette=1.-smoothstep(.2,1.,length(p));vec3 color=base+accent*v*u_strength*vignette;float grain=(hash(gl_FragCoord.xy+u_time)-.5)*.018;gl_FragColor=vec4(color+grain,1.);}`;
+ function compile(type,source){const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){gl.deleteShader(shader);throw new Error('shader-compile');}return shader;}
+ const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment),program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error('shader-link');gl.useProgram(program);
+ const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const attrib=gl.getAttribLocation(program,'a_position');gl.enableVertexAttribArray(attrib);gl.vertexAttribPointer(attrib,2,gl.FLOAT,false,0,0);
+ const uniforms=Object.fromEntries(['u_resolution','u_time','u_strength','u_mode','u_palette'].map(n=>[n,gl.getUniformLocation(program,n)]));let raf=0,disposed=false,last=0,time=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,mode=0,palette=0,strength=1,speed=1,dirty=true;
+ function resize(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,1.35);canvas.width=Math.max(1,Math.floor(r.width*dpr));canvas.height=Math.max(1,Math.floor(r.height*dpr));gl.viewport(0,0,canvas.width,canvas.height);dirty=true;}
+ const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
+ function draw(now){if(disposed)return;const dt=Math.min((now-(last||now))/1000,.04);last=now;const animate=playing&&!document.hidden&&!state().frozen&&!matchMedia('(prefers-reduced-motion:reduce)').matches;if(animate)time+=dt*speed;if(animate||dirty){gl.uniform2f(uniforms.u_resolution,canvas.width,canvas.height);gl.uniform1f(uniforms.u_time,time);gl.uniform1f(uniforms.u_mode,mode);gl.uniform1f(uniforms.u_palette,palette);gl.uniform1f(uniforms.u_strength,strength);gl.drawArrays(gl.TRIANGLES,0,6);dirty=false;}raf=requestAnimationFrame(draw);}
+ raf=requestAnimationFrame(draw);canvas.dataset.shaderReady='true';
+ return {update(config){if(config.mode!==undefined)mode=Number(config.mode);if(config.palette!==undefined)palette=Number(config.palette);if(config.strength!==undefined)strength=Number(config.strength);if(config.speed!==undefined)speed=Number(config.speed);if(config.playing!==undefined)playing=!!config.playing;dirty=true;},dispose(){disposed=true;cancelAnimationFrame(raf);observer.disconnect();gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);delete canvas.dataset.shaderReady;}};
+}

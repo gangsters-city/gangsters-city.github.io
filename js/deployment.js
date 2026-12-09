@@ -1,0 +1,4 @@
+export const deployment={"owner": "team", "mode": "shared", "name": "گنگستران شهر", "organization": "gangsters-city", "repository": "gangsters-city.github.io", "base": "https://gangsters-city.github.io/", "members": {"nima": {"base": "https://gangsters-city.github.io/", "page": "https://gangsters-city.github.io/#member=nima", "email": "dalirnima137@gmail.com"}, "alireza": {"base": "https://gangsters-city.github.io/", "page": "https://gangsters-city.github.io/#member=alireza", "email": "alireza.bokharaei.051@gmail.com"}, "matin": {"base": "https://gangsters-city.github.io/", "page": "https://gangsters-city.github.io/#member=matin", "email": "benjaminbigbang24@gmail.com"}}};
+export const memberHome=()=>deployment.base;
+export const memberPage=id=>deployment.base+'#member='+encodeURIComponent(Object.hasOwn(deployment.members,id)?id:'nima');
+export function siteBase(){return deployment.base;}
