@@ -25,7 +25,7 @@ sw='''const CACHE='vice-noir-CACHE_VERSION';const FILES=FILES_JSON;
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('vice-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 async function ranged(request){
- const cached=await caches.match(new Request(request.url));if(!cached)return fetch(request);
+ const url=new URL(request.url),store=await caches.open(CACHE);const cached=await store.match(url.href)||await store.match(url.origin+url.pathname);if(!cached)return fetch(request);
  const blob=await cached.blob(),size=blob.size,m=/^bytes=([0-9]*)-([0-9]*)$/.exec(request.headers.get('range')||'');
  if(!m||(!m[1]&&!m[2]))return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
  const start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2])),end=Math.min(size-1,m[1]&&m[2]?Number(m[2]):size-1);

@@ -1,5 +1,5 @@
-import {memberPage,memberHome,siteBase} from './deployment.js?v=shared1';
-import {nextHubCards} from './next-edition.js?v=shared1';
+import {memberPage,memberHome,siteBase} from './deployment.js?v=release6';
+import {nextHubCards} from './next-edition.js?v=release6';
 import {facts} from './facts.js?v=city20';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],B=document.body;
 const tx=(fa,en)=>document.documentElement.lang==='fa'?fa:en;
