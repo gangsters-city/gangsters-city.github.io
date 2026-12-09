@@ -1,0 +1,8 @@
+
+/* Member-first lighting; subject grading is baked into the responsive artwork. */
+body.lite .member>.chapter-art{opacity:1}
+body .member>.chapter-art>img{filter:saturate(.87) contrast(1.02);object-position:center}
+body.lite .member>.chapter-shade,body.cinema .member>.chapter-shade{background:linear-gradient(0deg,#0c0f17 0%,#0c0f17ed 15%,#0c0f1780 33%,transparent 62%),linear-gradient(90deg,#0c0f1724,transparent 60%)}
+body.cinema .member>.chapter-shade{background:linear-gradient(90deg,#0c0f17f2 0%,#0c0f17cf 27%,#0c0f1740 49%,transparent 67%),linear-gradient(0deg,#0c0f17cf,transparent 62%)}
+@media(max-width:760px){body.cinema .member>.chapter-shade{background:linear-gradient(0deg,#0c0f17f5 0%,#0c0f17bb 22%,transparent 62%)}}
+.dispatch-settings{margin-top:20px;border-top:1px solid #ded0bf30;padding-top:16px}.dispatch-settings label{display:flex;align-items:center;gap:12px;margin:12px 0}.dispatch-settings input[type=range]{max-width:240px}
