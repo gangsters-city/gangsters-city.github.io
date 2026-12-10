@@ -1,7 +1,9 @@
-import {memberPage,memberHome,siteBase} from './deployment.js?v=release18';
-import {nextHubCards} from './next-edition.js?v=release18';
+import {memberPage,memberHome,siteBase} from './deployment.js?v=release22';
+import {nextHubCards} from './next-edition.js?v=release22';
 import {facts} from './facts.js?v=city20';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],B=document.body;
+const motionPreference=matchMedia('(prefers-reduced-motion:reduce)');
+let lastSkyValue=null;
 const tx=(fa,en)=>document.documentElement.lang==='fa'?fa:en;
 const t=x=>typeof x==='string'?x:x?.[document.documentElement.lang]||'';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -55,11 +57,11 @@ function applySettings(){
  for(const [id,key] of [['music','music'],['siren','siren'],['cityAudio','city']])if($('#'+id))$('#'+id).volume=settings[key]/100;
 }
 export function tickExperience(dt){
- if(!A)return;const state=A.state(),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(!A)return;const state=A.state(),reduce=motionPreference.matches;
  if(state.frozen!==lastMotion){lastMotion=state.frozen;if(state.frozen){skipIntro();$('#policeDrive').classList.remove('driving');}}
  if(state.mode==='cinema'&&!state.frozen&&!reduce)day+=dt;
  const sky=settings.sky==='night'?1:settings.sky==='sunset'?0:(Math.sin(day/24)+1)/2;
- B.style.setProperty('--night',String(sky));
+ if(sky!==lastSkyValue){lastSkyValue=sky;B.style.setProperty('--night',String(sky));}
  if(state.active!==lastActive){
   lastActive=state.active;
   if(settings.police&&[2,4,6].includes(state.active)&&state.mode==='cinema'&&!state.frozen&&!reduce){const el=$('#policeDrive');clearTimeout(carTimer);el.classList.remove('driving');void el.offsetWidth;el.classList.add('driving');carTimer=setTimeout(()=>el.classList.remove('driving'),1100);}

@@ -1,5 +1,6 @@
 // Typography is assembled from the actual scroll position. Persian words stay whole:
 // splitting Arabic-script letters would damage joining and pronunciation/accessibility.
+const motionPreference=matchMedia('(prefers-reduced-motion:reduce)');
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 let blocks=[],cards=[],numbers=[],enabled=false,lastMode=null;
@@ -18,7 +19,7 @@ export function prepareEditorial(){
  for(const element of root.querySelectorAll('[data-count-target],.cap-number,.chapter-serial')){const target=Number(element.dataset.countTarget??element.textContent.trim());if(!Number.isFinite(target))continue;numbers.push({element,target,pad:element.dataset.countPad?Number(element.dataset.countPad):element.textContent.trim().length,last:''});}
 }
 export function updateEditorial(mode,frozen=false){
- const on=mode==='lite'&&!frozen&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const on=mode==='lite'&&!frozen&&!motionPreference.matches;
  if(mode==='lite'){const max=document.documentElement.scrollHeight-innerHeight;document.documentElement.style.setProperty('--reading-progress',Math.max(0,Math.min(1,scrollY/Math.max(1,max))));}
  if(lastMode===on&&!on)return;
  if(lastMode!==on){document.body.classList.toggle('editorial-scroll',on);lastMode=on;}
