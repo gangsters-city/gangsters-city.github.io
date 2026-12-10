@@ -1,5 +1,5 @@
-import {memberPage,memberHome,siteBase} from './deployment.js?v=release6';
-import {nextHubCards} from './next-edition.js?v=release6';
+import {memberPage,memberHome,siteBase} from './deployment.js?v=release14';
+import {nextHubCards} from './next-edition.js?v=release14';
 import {facts} from './facts.js?v=city20';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],B=document.body;
 const tx=(fa,en)=>document.documentElement.lang==='fa'?fa:en;
@@ -7,8 +7,10 @@ const t=x=>typeof x==='string'?x:x?.[document.documentElement.lang]||'';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const featureNames=[['نقشهٔ سه‌بعدی شهر','3D city map'],['ورود از داخل ماشین','The getaway intro'],['پروندهٔ مأموریت‌ها','Mission dossiers'],['گاراژ مهارت‌ها','The skill garage'],['کارت‌های هولوگرافیک','Holographic cards'],['مسیر ویژهٔ کارفرما','Find your crew'],['عبور ماشین پلیس','Police transitions'],['شب و غروب شهر','City atmosphere'],['میکسر صدای شهر','City audio mixer'],['قبل و بعدِ طراحی','Before & after'],['جست‌وجوی پروژه‌ها','Project search'],['خط زمانی فعالیت‌ها','Repository timeline'],['کهکشان ارتباط‌ها','The connection galaxy'],['آزمایشگاه تعاملی','The interactive lab'],['QR اعضای تیم','Crew QR passes'],['حالت نمایشگاه','Exhibition director'],['ترمینال پورتفولیو','Portfolio terminal'],['دسترس‌پذیری','Accessibility studio'],['مخاطب قابل ذخیره','Save a crew contact'],['خلاصهٔ درخواست همکاری','Build a project brief']];
 let A,day=0,introTimer,carTimer,lastActive=0,exhibitLast=Date.now(),exhibitStep=0,exhibitElapsed=0,lastMotion=false;
-let settings={holo:true,police:true,sky:'cycle',font:100,contrast:false,effects:80,exhibit:false,idle:60,music:40,siren:18,city:18};
+let settings={holo:true,police:true,sky:'cycle',font:100,contrast:false,effects:80,exhibit:false,idle:60,music:12,siren:18,city:18};
 try{settings={...settings,...JSON.parse(localStorage.getItem('vice-studio')||'{}')};}catch{}
+// Apply the requested quiet music level once, retaining quieter personal settings.
+try{if(localStorage.getItem('crew-quiet-music')!=='11'){settings.music=Math.min(12,Number(settings.music)||0);localStorage.setItem('vice-studio',JSON.stringify(settings));localStorage.setItem('crew-quiet-music','11');}}catch{settings.music=Math.min(12,Number(settings.music)||0);}
 const save=()=>{try{localStorage.setItem('vice-studio',JSON.stringify(settings));}catch{}};
 const title=(i)=>tx(...featureNames[i]);
 const tag=s=>`<span class="eyebrow">${s}</span>`;
