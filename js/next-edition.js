@@ -1,6 +1,6 @@
-import {initPwa,requestInstall,prepareOffline} from './pwa.js?v=release17';
-import {initAdvanced,openAdvanced,advancedNames,disposeAdvanced} from './advanced.js?v=release17';
-import {siteBase} from './deployment.js?v=release17';
+import {initPwa,requestInstall,prepareOffline} from './pwa.js?v=release18';
+import {initAdvanced,openAdvanced,advancedNames,disposeAdvanced} from './advanced.js?v=release18';
+import {siteBase} from './deployment.js?v=release18';
 const $=s=>document.querySelector(s),tx=(fa,en)=>document.documentElement.lang==='fa'?fa:en,t=v=>typeof v==='string'?v:v?.[document.documentElement.lang]||'';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=[['آثار منتخب من','Your shortlist'],['ارائهٔ شخصی‌سازی‌شده','Your project presentation'],['مقایسهٔ پروژه‌ها','Compare projects'],['نسخهٔ نصب‌شونده و آفلاین','Install & take offline'],['صفحه‌های اختصاصی آثار','Individual project pages'],['جست‌وجوی سریع فرمان‌ها','The command palette'],['راهنمای اولین بازدید','First-time visitor guide'],['درخواست جلسهٔ تقویمی','A meeting calendar draft'],['برآورد با تعرفهٔ خودتان','Your-rate estimator'],['نقشهٔ مراحل همکاری','A collaboration roadmap'],['پوسترساز تیم','The crew poster studio'],['گردش‌کار محلی زنده','A working local pipeline']];
