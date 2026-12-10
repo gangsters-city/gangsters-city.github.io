@@ -100,3 +100,8 @@ body.lite .assembly-backdrop,body.lite .assembly-art,body.motion-stopped .assemb
 @media(prefers-reduced-motion:reduce){.assembly-backdrop,.assembly-art{display:none!important}}
 /* Keep complete heads below the fixed header; the tile stage uses this exact same box. */
 body.cinema .member>.chapter-art{top:var(--crew-header-h)!important;bottom:0!important;height:calc(100% - var(--crew-header-h))!important}
+/* Direct mobile audio recovery and discoverable PWA installation. */
+#audioRetry{position:fixed;z-index:70;bottom:125px;left:18px;max-width:calc(100vw - 36px);padding:12px 17px;border:1px solid #edcf97;background:#182737f2;color:#ffe7bd;border-radius:5px;box-shadow:0 8px 30px #0007;font-size:12px}
+.install-shortcut{display:inline-flex;gap:5px;align-items:center;justify-content:center;min-width:34px;min-height:33px;padding:5px 8px;border:1px solid #dcc4a44d;color:#e5cfad;background:#1b202a99;font-size:16px}.install-shortcut small{font-size:9px}
+.entry-install{display:flex;justify-content:space-between;gap:14px;align-items:center;width:100%;margin-top:12px;padding:11px 15px;border:1px solid #79d6ce55;color:#a7e2dc;background:#15303cbb;font-size:11px;text-align:start}.entry-install>span{font-size:20px}.install-guide{font-size:13px!important;line-height:2.2!important}
+@media(max-width:760px){.header-actions>.install-shortcut{display:none}.entry-install{font-size:11px}#audioRetry{bottom:120px;font-size:11px;max-width:calc(100vw - 32px);left:16px}}
