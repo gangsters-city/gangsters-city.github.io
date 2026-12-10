@@ -1,11 +1,25 @@
 // Progressive installation: register a small app shell automatically. Large media
 // is downloaded only when the visitor explicitly requests offline preparation.
-let api=null,deferredInstall=null,registration=null,registering=null;
+let api=null,deferredInstall=null,registration=null,registering=null,offerTimer=0,offerDismissed=false;
 const fa=()=>document.documentElement.lang==='fa';
 const tx=(a,b)=>fa()?a:b;
 const standalone=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
-addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;document.body.dataset.installState='ready';});
-addEventListener('appinstalled',()=>{deferredInstall=null;document.body.dataset.installState='installed';api?.toast(tx('برنامه نصب شد. از آیکن صفحهٔ اصلی بازش کن.','App installed. Open it from your home screen.'));});
+addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;document.body.dataset.installState='ready';if(api)scheduleOffer(600);});
+addEventListener('appinstalled',()=>{deferredInstall=null;hideOffer();document.body.dataset.installState='installed';api?.toast(tx('برنامه نصب شد. از آیکن صفحهٔ اصلی بازش کن.','App installed. Open it from your home screen.'));});
+const mobile=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(max-width:1100px)').matches);
+function hideOffer(){clearTimeout(offerTimer);document.querySelector('#autoInstallOffer')?.remove();document.body.classList.remove('install-offer-visible');}
+function deferOffer(days){offerDismissed=true;try{localStorage.setItem('crew-install-later',String(Date.now()+days*86400000));}catch{}hideOffer();}
+function offerCopy(box){box.innerHTML=`<span class="auto-install-icon" aria-hidden="true">↓</span><div><strong>${tx('روی گوشی نصب شود؟','Install on your phone?')}</strong><p>${tx('از صفحهٔ اصلی، تمام‌صفحه و بدون نوار مرورگر بازش کن.','Open from your home screen without the browser toolbar.')}</p><div class="auto-install-actions"><button type="button" data-offer-yes>${tx('بله، نصب کن','Yes, install')}</button><button type="button" data-offer-no>${tx('فعلاً نه','Not now')}</button></div></div>`;box.dir=fa()?'rtl':'ltr';}
+function scheduleOffer(delay=2800){
+ clearTimeout(offerTimer);offerTimer=setTimeout(()=>{
+  let later=false;try{later=Number(localStorage.getItem('crew-install-later'))>Date.now();}catch{}
+  if(!api||!mobile()||standalone()||offerDismissed||later||document.hidden||document.body.dataset.installState==='installed')return;
+  let box=document.querySelector('#autoInstallOffer');if(box)return;
+  box=document.createElement('aside');box.id='autoInstallOffer';box.className='auto-install';box.setAttribute('role','region');box.setAttribute('aria-label',tx('پیشنهاد نصب برنامه','App installation suggestion'));offerCopy(box);
+  box.addEventListener('click',e=>{if(e.target.closest('[data-offer-no]'))deferOffer(7);else if(e.target.closest('[data-offer-yes]')){deferOffer(1);requestInstall();}});
+  document.body.append(box);document.body.classList.add('install-offer-visible');
+ },delay);
+}
 async function register(){
  if(registration)return registration;if(registering)return registering;
  if(!('serviceWorker' in navigator)||!isSecureContext)throw new Error('sw-unavailable');
@@ -13,7 +27,7 @@ async function register(){
  return registering;
 }
 export function initPwa(a){
- api=a;document.body.dataset.installState=standalone()?'installed':(deferredInstall?'ready':'available');
+ api=a;scheduleOffer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleOffer(1500);});new MutationObserver(()=>{const box=document.querySelector('#autoInstallOffer');if(box)offerCopy(box);}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});document.body.dataset.installState=standalone()?'installed':(deferredInstall?'ready':'available');
  const boot=()=>register().catch(()=>{document.body.dataset.installState='manual';});
  if(document.readyState==='complete')boot();else addEventListener('load',boot,{once:true});
  document.addEventListener('click',e=>{if(e.target.closest('[data-pwa-install]')){e.preventDefault();requestInstall();}});
@@ -30,6 +44,7 @@ function help(){
  api?.open(`<span class="eyebrow">GANGSTERS CITY / APP</span><h2>${title}</h2><p class="studio-note install-guide">${body}</p><p class="studio-note">${tx('این یک برنامهٔ وب نصب‌شونده است؛ فایل APK جداگانه لازم ندارد.','This is an installable web app; no separate APK is required.')}</p>`);
 }
 export async function requestInstall(){
+ hideOffer();
  if(standalone()){help();return;}
  const event=deferredInstall;
  if(event){deferredInstall=null;try{await event.prompt();const result=await event.userChoice;if(result?.outcome==='accepted')api?.toast(tx('درخواست نصب تأیید شد؛ نصب را در مرورگر کامل کن.','Installation accepted. Complete it in your browser.'));}catch{help();}}
