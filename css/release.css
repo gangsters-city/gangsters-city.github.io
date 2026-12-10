@@ -87,3 +87,16 @@ body.lite .member .panel{background:#0c1621c9;border-color:#d4b9ab3d;backdrop-fi
  body.lite .member .panel{background:#0c1621d9;padding:18px!important}
  #gate>.gate-art>img,.intro>.chapter-art>img{object-fit:contain!important;object-position:center top!important}
 }
+/* Release 15: one portrait plane, six full-size translated tiles, separate city underlay. */
+body.cinema.cinema-assembly .chapter>.chapter-art{opacity:0!important;visibility:hidden!important;transform:none!important;transition:none!important}
+.assembly-backdrop{display:none;position:absolute;inset:0;z-index:-5;background-size:cover;background-position:center;pointer-events:none}
+body.cinema.cinema-assembly .chapter.assembly-visible>.assembly-backdrop{display:block}
+body.cinema.cinema-assembly .chapter.assembly-visible>.assembly-art{display:block!important;opacity:1!important;z-index:-3;perspective:none!important;transform:none!important;transition:none!important;isolation:isolate;overflow:visible}
+body.cinema.cinema-assembly .chapter .art-fragment{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0;perspective:none!important;backface-visibility:visible;transition:none!important;will-change:transform,opacity}
+.fragment-picture,.fragment-picture>img{position:absolute!important;display:block!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;padding:0!important;transform:none!important;opacity:1!important;transition:none!important}
+.fragment-picture{z-index:auto!important}
+body.cinema.cinema-assembly .chapter:not(.assembly-visible){visibility:hidden!important;pointer-events:none!important}
+body.lite .assembly-backdrop,body.lite .assembly-art,body.motion-stopped .assembly-backdrop,body.motion-stopped .assembly-art{display:none!important}
+@media(prefers-reduced-motion:reduce){.assembly-backdrop,.assembly-art{display:none!important}}
+/* Keep complete heads below the fixed header; the tile stage uses this exact same box. */
+body.cinema .member>.chapter-art{top:var(--crew-header-h)!important;bottom:0!important;height:calc(100% - var(--crew-header-h))!important}

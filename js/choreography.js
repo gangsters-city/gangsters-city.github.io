@@ -1,49 +1,82 @@
-// Scroll-driven assembly. No timers: every fragment follows the scroll position.
+// Reversible full-canvas assembly. Tiles are always sampled at the final image scale.
+// A separate environment is visible through the gaps; the intact portrait is never
+// rendered behind its own fragments. No perspective/scale hand-off at completion.
 const clamp=v=>Math.max(0,Math.min(1,v));
-const ease=v=>v*v*(3-2*v);
-let scenes=[];
+const ease=v=>{v=clamp(v);return v*v*(3-2*v);};
+let scenes=[],wasEnabled=false,needsMeasure=true,lastViewport="";
+addEventListener('resize',()=>{needsMeasure=true;},{passive:true});
+
+function measure(s){
+ const c=getComputedStyle(s.art),image=s.art.querySelector('img'),ic=getComputedStyle(image);
+ const x=s.art.offsetLeft,y=s.art.offsetTop,w=s.art.offsetWidth,h=s.art.offsetHeight;
+ Object.assign(s.layer.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto',width:w+'px',height:h+'px'});
+ s.width=w;s.height=h;
+ for(const picture of s.pictures){
+  const im=picture.querySelector('img');
+  im.style.objectFit=ic.objectFit;im.style.objectPosition=ic.objectPosition;
+  im.style.filter=ic.filter;
+ }
+}
+function reset(s){
+ s.el.classList.remove('assembly-visible','is-assembling');
+ s.el.style.removeProperty('opacity');s.el.style.removeProperty('z-index');
+ s.art.style.removeProperty('transform');
+ for(const n of s.leaves){n.style.removeProperty('transform');n.style.removeProperty('opacity');}
+}
 export function prepareChoreography(){
+ document.body.classList.remove('cinema-assembly');wasEnabled=false;needsMeasure=true;
  scenes=[...document.querySelectorAll('[data-chapter]')].map((el,index)=>{
-  const art=el.querySelector('.chapter-art');
+  el.querySelectorAll(':scope>.assembly-art,:scope>.assembly-backdrop').forEach(n=>n.remove());
+  const art=el.querySelector(':scope>.chapter-art');
+  const backdrop=document.createElement('div');backdrop.className='assembly-backdrop';backdrop.setAttribute('aria-hidden','true');
+  // Architecture-only scenes, intentionally different from every character image.
+  backdrop.style.backgroundImage="linear-gradient(90deg,#08121bd9,#08121b65),url('./assets/odyssey-city.jpg')";
+  el.append(backdrop);
   const layer=document.createElement('div');layer.className='assembly-art';layer.setAttribute('aria-hidden','true');
+  const pictures=[];
   const shards=Array.from({length:6},(_,j)=>{
    const tile=document.createElement('div');tile.className='art-fragment';
-   tile.append(art.cloneNode(true));
+   const picture=art.cloneNode(true);picture.className='fragment-picture';picture.removeAttribute('style');
+   const image=picture.querySelector('img');image.loading='eager';image.removeAttribute('style');
+   picture.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+   pictures.push(picture);tile.append(picture);
    const row=Math.floor(j/3),col=j%3;
    tile.style.clipPath=`inset(${row*50}% ${100-(col+1)*100/3}% ${50-row*50}% ${col*100/3}%)`;
    layer.append(tile);return tile;
   });el.append(layer);
-  const leaves=[...el.querySelectorAll('.panel > *')].flatMap(node=>{
-   if(node.matches('.capability-grid,.project-grid,.contact-grid,.intro-members'))return [...node.children];
-   return [node];
-  });
+  const leaves=[...el.querySelectorAll('.panel > *')].flatMap(n=>n.matches('.capability-grid,.project-grid,.contact-grid,.intro-members')?[...n.children]:[n]);
   leaves.forEach(n=>n.classList.add('assembly-piece'));
-  return {el,art,layer,shards,leaves,index};
+  return {el,art,backdrop,layer,shards,pictures,leaves,index,width:0,height:0};
  });
 }
 export function assemble(progress,enabled){
- const small=innerWidth<=760;
+ document.body.classList.toggle('cinema-assembly',enabled);
+ if(!enabled){if(wasEnabled)scenes.forEach(reset);wasEnabled=false;needsMeasure=true;return;}
+ const viewport=innerWidth+':'+innerHeight+':'+document.documentElement.style.getPropertyValue('--crew-header-h');
+ if(viewport!==lastViewport){needsMeasure=true;lastViewport=viewport;}
+ if(!wasEnabled||needsMeasure){scenes.forEach(measure);needsMeasure=false;}wasEnabled=true;
+ const nearest=Math.max(0,Math.min(scenes.length-1,Math.round(progress)));
  for(const s of scenes){
-  const delta=progress-s.index,d=Math.abs(delta),visible=d<.91;
-  s.el.classList.toggle('assembly-visible',enabled&&visible);
-  if(!enabled){s.el.style.removeProperty('opacity');s.el.style.removeProperty('z-index');s.art.style.removeProperty('transform');for(const n of s.leaves){n.style.removeProperty('transform');n.style.removeProperty('opacity');}continue;}
+  const delta=progress-s.index,d=Math.abs(delta),visible=s.index===nearest;
+  s.el.classList.toggle('assembly-visible',visible);
+  s.el.classList.toggle('is-assembling',visible&&d>.075);
+  s.el.style.opacity=visible?'1':'0';s.el.style.zIndex=visible?'10':'1';
+  s.art.style.removeProperty('transform');
   if(!visible)continue;
-  const burst=ease(clamp((d-.08)/.76)),sign=delta>0?-1:1;
-  s.el.style.opacity=String(1-ease(clamp((d-.48)/.40)));
-  s.el.style.zIndex=String(10-Math.round(d*5));
-  s.el.classList.toggle('is-assembling',burst>.001);
-  s.art.style.transform=`perspective(1400px) translate3d(${sign*burst*-4}%,0,${-burst*180}px) rotateY(${sign*burst*9}deg) scale(${1+burst*.12})`;
+  const sign=delta>0?-1:1;
   s.shards.forEach((tile,j)=>{
-   const col=j%3,row=Math.floor(j/3),p=ease(clamp((d-.10-j*.012)/(.65-j*.025)));
-   const x=(col-1)*(small?38:52)+((j%2)?9:-9),y=(row?1:-1)*(small?35:48);
-   tile.style.transform=`perspective(1200px) translate3d(${x*p*sign}vw,${y*p}vh,${(-300-j*65)*p}px) rotateX(${(row?1:-1)*p*32}deg) rotateY(${(col-1)*p*38}deg) rotateZ(${(j%2?1:-1)*p*13}deg) scale(${1-p*.15})`;
-   tile.style.opacity=String(1-clamp((p-.76)/.24));
+   const col=j%3,row=Math.floor(j/3);
+   const p=ease((d-.075-j*.006)/(.405-j*.006));
+   // Translation only: each full-canvas tile has exactly the settled size from frame one.
+   const x=((col-1)*.86+(j%2?.08:-.08))*s.width;
+   const y=(row?1:-1)*.80*s.height;
+   tile.style.transform=`translate3d(${x*p*sign}px,${y*p}px,0)`;
+   tile.style.opacity=String(1-ease((p-.86)/.14));
   });
   s.leaves.forEach((node,j)=>{
-   const stagger=Math.min(j,9)*.013,p=ease(clamp((d-.10+stagger)/(.58+stagger)));
-   const direction=(j%2?1:-1)*sign;
-   node.style.transform=`perspective(950px) translate3d(${direction*p*(small?100:230)}px,${((j%3)-1)*p*65}px,${-p*(130+j*18)}px) rotateX(${p*(j%2?16:-16)}deg) rotateY(${direction*p*29}deg) rotateZ(${direction*p*4}deg) scale(${1-p*.13})`;
-   node.style.opacity=String(1-ease(clamp((p-.28)/.66)));
+   const p=ease((d-.10+Math.min(j,9)*.006)/.36);
+   node.style.transform=`translate3d(0,${p*22}px,0)`;
+   node.style.opacity=String(1-ease((p-.14)/.86));
   });
  }
 }
