@@ -121,3 +121,12 @@ body.cinema .member>.chapter-art{top:var(--crew-header-h)!important;bottom:0!imp
 @keyframes patrolRight{0%,100%{opacity:.7}25%{opacity:.35}60%{opacity:1}80%{opacity:.45}}
 @media(max-width:760px){.police-lights .blue,.police-lights .red{width:29vw}.police-lights .blue::before,.police-lights .red::before{width:2px}}
 @media(prefers-reduced-motion:reduce){.police-lights{display:none!important}}
+/* Patrol glow has a full-viewport canvas. Explicit radii fade to zero before
+   the canvas edge, avoiding the old rectangular 29vw/38vw clipping seam. */
+.police-lights .blue,.police-lights .red{inset:0;width:100%;max-width:none}
+.police-lights .blue{background:radial-gradient(ellipse 38vw 80vh at 0% 49%,#0768ffe6 0%,#075eff99 20%,#075eff45 48%,#075eff12 73%,#075eff00 100%)}
+.police-lights .red{background:radial-gradient(ellipse 38vw 80vh at 100% 49%,#ff2346e6 0%,#ff234699 20%,#ff234645 48%,#ff234612 73%,#ff234600 100%)}
+@media(max-width:760px){
+ .police-lights .blue{background:radial-gradient(ellipse 36vw 80vh at 0% 49%,#0768ffe6 0%,#075eff99 20%,#075eff45 48%,#075eff12 73%,#075eff00 100%)}
+ .police-lights .red{background:radial-gradient(ellipse 36vw 80vh at 100% 49%,#ff2346e6 0%,#ff234699 20%,#ff234645 48%,#ff234612 73%,#ff234600 100%)}
+}
