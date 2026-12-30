@@ -1,0 +1,41 @@
+name: Website bug report
+description: Report a reproducible problem with the crew website.
+title: "[Website bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        گزارش خطای سایت / Website bug report
+        Do not include passwords, tokens, personal contact details or private screenshots.
+        رمز، توکن، اطلاعات تماس شخصی یا تصویر حاوی اطلاعات خصوصی ارسال نکنید.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / مراحل تکرار مشکل
+      description: Include the page or section and the actions that trigger the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior / نتیجهٔ مورد انتظار
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior / اتفاقی که رخ داد
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device and browser / دستگاه و مرورگر
+      placeholder: "Example: Android 14, Chrome 131, light mode"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional evidence / تصویر یا توضیح تکمیلی اختیاری
+      description: Remove private information before attaching screenshots or logs.
