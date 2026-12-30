@@ -1,0 +1,27 @@
+name: Check published pricing reference
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '40 6 * * 1'
+permissions:
+  contents: write
+concurrency:
+  group: published-pricing
+  cancel-in-progress: false
+jobs:
+  check-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check reference (keep old snapshot on failure)
+        run: python tools/refresh_pricing.py
+      - name: Commit verified reference
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/pricing.json
+          git diff --staged --quiet || git commit -m 'Check published pricing reference'
+          git push

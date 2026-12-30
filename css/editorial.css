@@ -67,7 +67,7 @@ dialog{background:linear-gradient(145deg,#211d2ae8,#10151fee)!important;border-c
 .orbit-card.project-card{border-color:#ddc6ae45}
 .next-project-actions>.studio-button{font-size:10px}
 .lite{background:#10131a}
-.lite:before{content:"";position:fixed;z-index:49;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,#e6d4b4,#b5c7d4);transform:scaleX(var(--reading-progress));transform-origin:left;pointer-events:none}
+.lite #readingProgress{position:fixed;z-index:49;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,#e6d4b4,#b5c7d4);transform:scaleX(0);transform-origin:left;pointer-events:none}
 .lite .intro{min-height:100svh;height:auto;padding:0 6%;display:flex;align-items:center;overflow:hidden}
 .lite .intro .chapter-content{position:relative!important;inset:auto!important;max-height:none!important;min-height:0!important;width:min(650px,54%)!important;max-width:650px!important;margin:0 auto 0 0;padding:150px 0 120px!important}
 .lite .intro .panel{max-height:none!important;overflow:visible!important}

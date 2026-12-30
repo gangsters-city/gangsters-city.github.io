@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "tariffYear": 1405,
+  "currency": "IRT",
+  "baseHourlyToman": 576000,
+  "baseHourlyRial": 5760000,
+  "publishedAt": "2026-05-25",
+  "sourceCheckedAt": "2026-12-05",
+  "validUntil": "2027-03-20",
+  "sourceType": "secondary-report",
+  "sourceLabel": {
+    "fa": "گزارش اقتصاد دیجیتال از تعرفهٔ ۱۴۰۵ نصر",
+    "en": "Eghtesad Digital report on NSR 1405 tariffs"
+  },
+  "sourceUrl": "https://eghtesaddigital.com/18452/%D8%AA%D8%B9%D8%B1%D9%81%D9%87%D9%87%D8%A7%DB%8C-%DB%B1%DB%B4%DB%B0%DB%B5-%D9%81%D9%86%D8%A7%D9%88%D8%B1%DB%8C-%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%D8%A7%D8%AA%D8%8C-%D9%BE%D8%A7%DB%8C%D8%AF%D8%A7/",
+  "officialUrl": "https://tariffs.irannsr.org/",
+  "methodVersion": "scope-hours-v1",
+  "note": {
+    "fa": "نرخ پایهٔ گزارش‌شده، نه نرخ قطعی تیم یا اجرای کامل فرمول رسمی نصر. ساعت‌ها و ضرایب دامنهٔ کار، فرض‌های این برآوردگر هستند.",
+    "en": "Reported base rate, not a team quotation or the full official NSR formula. Hours and scope factors are this estimator’s assumptions."
+  }
+}

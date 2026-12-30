@@ -1,5 +1,5 @@
-import {memberPage,memberHome,siteBase} from './deployment.js?v=release22';
-import {nextHubCards} from './next-edition.js?v=release22';
+import {memberPage,memberHome,siteBase} from './deployment.js?v=release28';
+import {nextHubCards} from './next-edition.js?v=release28';
 import {facts} from './facts.js?v=city20';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],B=document.body;
 const motionPreference=matchMedia('(prefers-reduced-motion:reduce)');
@@ -7,9 +7,9 @@ let lastSkyValue=null;
 const tx=(fa,en)=>document.documentElement.lang==='fa'?fa:en;
 const t=x=>typeof x==='string'?x:x?.[document.documentElement.lang]||'';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const featureNames=[['نقشهٔ سه‌بعدی شهر','3D city map'],['ورود از داخل ماشین','The getaway intro'],['پروندهٔ مأموریت‌ها','Mission dossiers'],['گاراژ مهارت‌ها','The skill garage'],['کارت‌های هولوگرافیک','Holographic cards'],['مسیر ویژهٔ کارفرما','Find your crew'],['عبور ماشین پلیس','Police transitions'],['شب و غروب شهر','City atmosphere'],['میکسر صدای شهر','City audio mixer'],['قبل و بعدِ طراحی','Before & after'],['جست‌وجوی پروژه‌ها','Project search'],['خط زمانی فعالیت‌ها','Repository timeline'],['کهکشان ارتباط‌ها','The connection galaxy'],['آزمایشگاه تعاملی','The interactive lab'],['QR اعضای تیم','Crew QR passes'],['حالت نمایشگاه','Exhibition director'],['ترمینال پورتفولیو','Portfolio terminal'],['دسترس‌پذیری','Accessibility studio'],['مخاطب قابل ذخیره','Save a crew contact'],['خلاصهٔ درخواست همکاری','Build a project brief']];
-let A,day=0,introTimer,carTimer,lastActive=0,exhibitLast=Date.now(),exhibitStep=0,exhibitElapsed=0,lastMotion=false;
-let settings={holo:true,police:true,sky:'cycle',font:100,contrast:false,effects:80,exhibit:false,idle:60,music:12,siren:8,city:6};
+const featureNames={"0": ["نقشه و جابه‌جایی فصل‌ها", "Chapter map"], "2": ["پروندهٔ پروژه‌ها", "Project dossiers"], "3": ["مهارت‌ها و آثار مرتبط", "Skills & related work"], "5": ["انتخاب خدمت و عضو تیم", "Find the right service"], "7": ["نور و فضای شهر", "City lighting"], "8": ["تنظیم موسیقی و صدا", "Sound mixer"], "10": ["جست‌وجو و فیلتر آثار", "Search the work"], "11": ["تاریخچهٔ مخزن‌ها", "Repository history"], "14": ["QR اعضای تیم", "Crew QR codes"], "17": ["خوانایی و کاهش حرکت", "Accessibility"], "18": ["ایمیل و ذخیرهٔ مخاطب", "Email & contacts"], "19": ["شرح پروژه و درخواست همکاری", "Project enquiry"]};
+let A,day=0,introTimer,carTimer,lastActive=0,lastMotion=false;
+let settings={holo:true,police:true,sky:'cycle',font:100,contrast:false,effects:80,music:12,siren:8,city:6};
 try{settings={...settings,...JSON.parse(localStorage.getItem('vice-studio')||'{}')};}catch{}
 // Apply the requested quiet music level once, retaining quieter personal settings.
 try{if(localStorage.getItem('crew-quiet-music')!=='11'){settings.music=Math.min(12,Number(settings.music)||0);localStorage.setItem('vice-studio',JSON.stringify(settings));localStorage.setItem('crew-quiet-music','11');}}catch{settings.music=Math.min(12,Number(settings.music)||0);}
@@ -29,7 +29,7 @@ const carSVG=`<svg viewBox="0 0 600 160" aria-hidden="true"><defs><linearGradien
 export function initExperience(api){
  A=api;
  const city=document.createElement('audio');city.id='cityAudio';city.src='./assets/city-ambience.wav';city.loop=true;city.preload='none';B.append(city);for(const event of ['play','pause','volumechange','error'])city.addEventListener(event,()=>document.dispatchEvent(new CustomEvent('crew-audio-state')));
- const layers=document.createElement('div');layers.innerHTML=`<div id="citySky" aria-hidden="true"></div><div id="policeDrive" aria-hidden="true">${carSVG}</div><div id="carIntro" hidden><div class="automotive-frame"></div><div class="automotive-vignette"></div><div class="automotive-mark">VICE / VI <span>THE CREW EDITION</span></div><div class="intro-caption"><small>${tx('شهر منتظر ماست.','THE CITY IS WAITING.')}</small><strong>AFTER HOURS.</strong><p>${tx('سه ذهن. یک مسیر.','Three minds. One direction.')}</p></div><div class="automotive-bottom"><span>INDEPENDENT MINDS / EXTRAORDINARY THINGS</span><i></i></div><button class="intro-skip" data-studio="skipIntro">${tx('رد کردن','Skip')} ↗</button></div><div id="exhibitBadge" hidden></div>`;B.append(...layers.children);
+ const layers=document.createElement('div');layers.innerHTML=`<div id="citySky" aria-hidden="true"></div><div id="policeDrive" aria-hidden="true">${carSVG}</div><div id="carIntro" hidden><div class="automotive-frame"></div><div class="automotive-vignette"></div><div class="automotive-mark">VICE / VI <span>THE CREW EDITION</span></div><div class="intro-caption"><small>${tx('شهر منتظر ماست.','THE CITY IS WAITING.')}</small><strong>AFTER HOURS.</strong><p>${tx('سه ذهن. یک مسیر.','Three minds. One direction.')}</p></div><div class="automotive-bottom"><span>INDEPENDENT MINDS / EXTRAORDINARY THINGS</span><i></i></div><button class="intro-skip" data-studio="skipIntro">${tx('رد کردن','Skip')} ↗</button></div>`;B.append(...layers.children);
  applySettings();
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#carIntro').hidden){e.preventDefault();skipIntro();}});
  document.addEventListener('click',onClick);
@@ -38,7 +38,6 @@ export function initExperience(api){
  document.addEventListener('submit',onSubmit);
  document.addEventListener('pointermove',e=>{if(!settings.holo||A.state().frozen||A.state().mode!=='cinema'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const el=e.target.closest('.orbit-front,.holo-preview,.reference-photo');if(!el)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;el.style.setProperty('--hx',`${x*100}%`);el.style.setProperty('--hy',`${y*100}%`);el.style.setProperty('--tilt-x',`${(y-.5)*-10}deg`);el.style.setProperty('--tilt-y',`${(x-.5)*12}deg`);},{passive:true});
  document.addEventListener('pointerout',e=>{const el=e.target.closest('.orbit-front,.holo-preview,.reference-photo');if(el&&!el.contains(e.relatedTarget))for(const name of ['--hx','--hy','--tilt-x','--tilt-y'])el.style.removeProperty(name);},{passive:true});
- for(const event of ['pointerdown','keydown','wheel','touchstart'])document.addEventListener(event,e=>{if(!e.isTrusted)return;exhibitLast=Date.now();if(settings.exhibit&&$('#exhibitBadge'))$('#exhibitBadge').hidden=true;},{passive:true});
  addEventListener('hashchange',()=>{const id=new URLSearchParams(location.hash.slice(1)).get('member');const index=A.members.findIndex(m=>m.id===id);if(index>=0&&A.state().mode)A.go(index+1);});
  city.addEventListener('error',()=>{});
 }
@@ -61,41 +60,29 @@ export function tickExperience(dt){
  if(state.frozen!==lastMotion){lastMotion=state.frozen;if(state.frozen){skipIntro();$('#policeDrive').classList.remove('driving');}}
  if(state.mode==='cinema'&&!state.frozen&&!reduce)day+=dt;
  const sky=settings.sky==='night'?1:settings.sky==='sunset'?0:(Math.sin(day/24)+1)/2;
- if(sky!==lastSkyValue){lastSkyValue=sky;B.style.setProperty('--night',String(sky));}
+ if(sky!==lastSkyValue){lastSkyValue=sky;$('#citySky')?.style.setProperty('--night',String(sky));}
  if(state.active!==lastActive){
   lastActive=state.active;
   if(settings.police&&[2,4,6].includes(state.active)&&state.mode==='cinema'&&!state.frozen&&!reduce){const el=$('#policeDrive');clearTimeout(carTimer);el.classList.remove('driving');void el.offsetWidth;el.classList.add('driving');carTimer=setTimeout(()=>el.classList.remove('driving'),1100);}
  }
- const idle=Date.now()-exhibitLast>settings.idle*1000;
- if(settings.exhibit&&idle&&!state.frozen&&!reduce&&!$('#detailDialog').open&&!$('#menuDialog').open){
-  const badge=$('#exhibitBadge');badge.hidden=false;badge.textContent=tx('حالت نمایشگاه · برای کنترل لمس کن','Exhibition mode · Touch to explore');
-  exhibitElapsed+=dt;if(exhibitElapsed>11){exhibitElapsed=0;exhibitStep=(state.active+1)%8;A.go(exhibitStep);}
- }else exhibitElapsed=0;
- return settings.exhibit;
+ return false;
 }
 export function openHub(){
- A.open(`${tag('VICE / VI — THE CITY STUDIO')}<h2>${tx('شهر را کشف کن.','Explore the city.')}</h2><p>${tx('تیم، آثار و ابزارهایی برای کشف و ساختن.','The crew, the work, and the tools to explore and create.')}</p><div class="feature-grid">${featureNames.map((n,i)=>`<button data-feature="${i}"><span>${String(i+1).padStart(2,'0')}</span><strong>${tx(...n)}</strong><b>↗</b></button>`).join('')}</div>${nextHubCards()}`);
+ const card=(i,n)=>`<button data-feature="${i}"><span>${String(n).padStart(2,'0')}</span><strong>${title(i)}</strong><b>↗</b></button>`;
+ A.open(`<div class="workspace-hub">${tag('THE CREW / AT YOUR SERVICE')}<h2>${tx('از ایده تا قدم بعد.','From an idea to what’s next.')}</h2><p class="hub-intro">${tx('آثاری برای شناختن ما؛ مسیری روشن برای شروع همکاری.','Get to know our work. Find a clear way to get started.')}</p><section class="hub-group hub-collaborate"><div class="hub-section-title"><span>01</span><h3>${tx('شروع همکاری','Start a collaboration')}</h3></div>${nextHubCards('requests')}<div class="hub-inline"><button data-feature="19">${tx('شرح پروژه و درخواست همکاری','Write a project brief')} ↗</button><button data-feature="5">${tx('کدام خدمت و عضو تیم؟','Find your service & crew')} ↗</button></div></section><section class="hub-group"><div class="hub-section-title"><span>02</span><h3>${tx('تیم و آثار','Crew & work')}</h3></div><div class="feature-grid">${[10,3,11].map((i,n)=>card(i,n+1)).join('')}</div>${nextHubCards('work')}<div class="hub-inline">${[18,14].map((i,n)=>`<button data-feature="${i}">${title(i)} ↗</button>`).join('')}</div></section><details class="hub-settings"><summary><span class="hub-section-title"><span>03</span><strong>${tx('تنظیم تجربه','Your experience')}</strong></span><span class="hub-plus">＋</span></summary><p class="studio-note">${tx('صدا، خوانایی، نصب و مسیر حرکت؛ هر وقت نیاز داشتی.','Sound, reading, installation and navigation, whenever you need them.')}</p><div class="feature-grid">${[8,17,7,0].map((i,n)=>card(i,n+1)).join('')}</div>${nextHubCards('settings')}</details></div>`);
 }
 export function openFeature(i){
  resetDialogFeature();
  switch(Number(i)){
  case 0:mapView();break;
- case 1:show(1,`<div class="automotive-preview"><strong>AFTER HOURS.</strong></div>${note(tx('ورود سینمایی از کابین ماشین؛ قابل ردکردن و سازگار با کاهش حرکت.','A skippable cockpit entrance. Reduced-motion preferences are respected.'))}${btn('شروع دوبارهٔ صحنه','Replay the entrance','data-studio="replayIntro"')}`);break;
  case 2:show(2,note(tx('عنوان‌ها، نقش‌ها و شواهد هر اثر را جداگانه ببین. فورک‌ها به پروژهٔ اصلی نسبت داده می‌شوند.','Explore each project’s purpose, account association and public evidence. Forks credit their upstream.'))+listProjects(A.projects));break;
  case 3:garageView();break;
- case 4:show(4,`<div class="holo-preview" tabindex="0"><img src="./assets/nima-avatar.jpg" alt="${esc(t(A.members[0].name))}"><span>VICE / VI<br>HOLOGRAPHIC PASS</span></div>${field(tx('بازتاب واکنشی به موس','Pointer-responsive reflections'),`<input type="checkbox" data-setting="holo" ${settings.holo?'checked':''}>`)}${note(tx('روی کارت حرکت کن. در حالت سبک و کاهش حرکت، تصویر ثابت می‌ماند.','Move over the card. Light mode and reduced motion keep the artwork steady.'))}`);break;
  case 5:pathView();break;
- case 6:show(6,`<div class="intro-preview">${carSVG}</div>${field(tx('عبور خودرو در انتقال‌های منتخب','Car passes at selected transitions'),`<input type="checkbox" data-setting="police" ${settings.police?'checked':''}>`)}${btn('پیش‌نمایش عبور','Preview the pass','data-studio="policePreview"')}${note(tx('در حالت کاهش حرکت و توقف حرکت پخش نمی‌شود.','Disabled when motion is paused or reduced motion is requested.'))}`);break;
  case 7:show(7,`<div class="sky-preview"><i></i><strong>SUNSET / AFTER DARK</strong></div>${field(tx('نور شهر','City lighting'),`<select data-setting="sky"><option value="cycle">${tx('چرخهٔ آرام','Slow cycle')}</option><option value="sunset">${tx('غروب ثابت','Fixed sunset')}</option><option value="night">${tx('شب ثابت','Fixed night')}</option></select>`)}${note(tx('چرخه فقط در حالت سینمایی و هنگام فعال‌بودن حرکت اجرا می‌شود.','The cycle runs only in cinematic mode while motion is enabled.'))}`);$('[data-setting="sky"]').value=settings.sky;break;
  case 8:mixerView();break;
- case 9:comparisonView();break;
  case 10:searchView();break;
  case 11:timelineView();break;
- case 12:galaxyView();break;
- case 13:labView();break;
  case 14:qrView();break;
- case 15:show(15,`${field(tx('بازگشت خودکار به تور پس از بی‌تعامل‌بودن','Return to a tour after inactivity'),`<input type="checkbox" data-setting="exhibit" ${settings.exhibit?'checked':''}>`)}${field(tx('مدت بی‌تعامل‌بودن','Idle delay'),`<select data-setting="idle"><option value="30">30 ${tx('ثانیه','seconds')}</option><option value="60">60 ${tx('ثانیه','seconds')}</option><option value="120">120 ${tx('ثانیه','seconds')}</option></select>`)}${btn('شروع تور نمایشگاهی','Start the exhibition tour','data-studio="exhibitNow"')}${note(tx('هر ۱۱ ثانیه یک فصل؛ با لمس، کلیک یا کیبورد، کنترل به بازدیدکننده برمی‌گردد. توقف حرکت اولویت دارد.','One chapter every 11 seconds. Touch, click or keyboard activity returns control to the visitor. Motion preferences take priority.'))}`);$('[data-setting="idle"]').value=String(settings.idle);break;
- case 16:terminalView();break;
  case 17:accessibilityView();break;
  case 18:contactView();break;
  case 19:briefView();break;
@@ -120,9 +107,6 @@ function serviceRoute(id){const s=services.find(s=>s[0]===id);if(!s)return;$('#s
 function mixerView(){
  show(8,`<div class="mixer-grid">${[['music','موسیقی','Music'],['siren','آژیر پلیس','Police siren'],['city','محیط شهر','City ambience']].map(([id,fa,en])=>field(tx(fa,en),`<input type="range" min="0" max="100" value="${settings[id]}" data-setting="${id}" aria-label="${tx(fa,en)}"><output data-level="${id}">${settings[id]}%</output>`)).join('')}</div><div class="studio-actions">${btn('پخش صداها','Play audio','data-studio="playAudio"')}${btn('قطع همه','Mute all','data-studio="muteAudio"')}</div><p id="audioStatus" class="studio-note" aria-live="polite"></p>${note(tx('آهنگ انتخابی GTA داخل سایت است. آژیر معمولی با سرعت ثابت و صدای کمتر از آهنگ پخش می‌شود؛ بلندی هر صدا را جدا تنظیم کن. پخش به لمس و اجازهٔ مرورگر نیاز دارد.','The selected GTA track is stored locally. The normal siren plays at a fixed speed, quieter than the music. Adjust each channel separately. Playback requires a tap and browser permission.'))}`);audioStatus();}
 function audioStatus(){if(!$('#audioStatus'))return;$('#audioStatus').textContent=[['music','موسیقی','Music'],['siren','آژیر','Siren'],['cityAudio','شهر','City']].map(([id,fa,en])=>`${tx(fa,en)}: ${$('#'+id).error?tx('در دسترس نیست','Unavailable'):$('#'+id).paused?tx('متوقف','Paused'):tx('در حال پخش','Playing')}`).join(' · ');}
-function comparisonView(){
- show(9,`<p>${tx('بازطراحی واقعی همین پورتفولیو: شبکهٔ قبلی در برابر گردونهٔ فعلی.','An actual redesign of this portfolio: the previous grid and the current orbit.')}</p><div class="compare"><img src="./assets/odyssey-before.jpg" alt="${tx('شبکهٔ قبلی پروژه‌ها','Previous project grid')}"><div class="compare-after"><img src="./assets/odyssey-after.jpg" alt="${tx('گردونهٔ جدید پروژه‌ها','New project orbit')}"></div><i></i><span class="compare-old">BEFORE / GRID</span><span class="compare-new">AFTER / ORBIT</span></div>${field(tx('جابجایی مرز مقایسه','Move the comparison divider'),'<input type="range" min="0" max="100" value="50" id="compareRange">')}${note(tx('این تصاویر، مدرک نتیجهٔ مشتری یا افزایش عملکرد نیستند؛ صرفاً مقایسهٔ دو نسخهٔ واقعی رابط‌اند.','These are two real interface versions, not a claim of client outcomes or improved performance.'))}`);
-}
 function searchView(){
  show(10,`<div class="search-controls">${field(tx('نام یا فناوری','Name or technology'),`<input id="projectSearch" type="search" placeholder="Python / maze / AI" autocomplete="off">`)}${field(tx('عضو تیم','Crew member'),`<select id="searchOwner"><option value="all">${tx('همه','All')}</option>${A.members.map((m,i)=>`<option value="${i}">${esc(t(m.name))}</option>`).join('')}</select>`)}${field(tx('نوع اثر','Project type'),`<select id="searchKind"><option value="all">${tx('همه','All')}</option><option value="fork">${tx('فورک','Fork')}</option><option value="repository">${tx('مخزن عمومی غیر‌فورک','Public non-fork repo')}</option><option value="featured">${tx('معرفی‌شده در پروفایل','Profile-listed')}</option></select>`)}</div><p id="searchCount" aria-live="polite"></p><div id="searchResults"></div>`);updateSearch();
 }
@@ -139,33 +123,8 @@ function updateTimeline(){
  const date=s=>new Date(s).toLocaleDateString(document.documentElement.lang==='fa'?'fa-IR':'en-GB',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
  $('#timelineEvents').innerHTML=`<ol class="timeline">${fs.map(f=>`<li><time>${date(f.created)}</time><h3>${esc(f.name)}</h3><p>${esc(t(A.members[f.owner].name))} · ${f.fork?tx('فورک','Fork'):tx('مخزن عمومی','Public repository')}</p><small>${tx('آخرین push','Latest push')}: ${date(f.updated)}</small>${link(tx('بازکردن مخزن','Open repository'),f.url)}</li>`).join('')}</ol>`;
 }
-function galaxyView(){
- show(12,`<p>${tx('هر سیاره یک مخزن و هر خوشه یک عضو است. این ارتباط، مالکیت حساب را نشان می‌دهد، نه مشارکت تأیید‌شده.','Each planet is a repository; each cluster belongs to an account. Connections show account association, not verified contributions.')}</p><div class="galaxy"><svg viewBox="0 0 700 560" role="group" aria-label="${tx('گراف ارتباط اعضا و مخزن‌ها','Crew and repository relationship graph')}">${A.members.map((m,o)=>{
- const ps=A.projects.map((p,i)=>({...p,index:i})).filter(p=>p.kind!=='featured'&&p.owner===o);const cx=120+o*230,cy=215;
- return ps.map((p,j)=>{const angle=j/ps.length*Math.PI*2,x=cx+Math.cos(angle)*85,y=cy+Math.sin(angle)*140;const tech=p.tech.split(' / ')[0],toolX=tech==='Python'?120:tech==='JavaScript'?350:tech==='HTML'?580:350;return `<path class="galaxy-tech-line" d="M${x} ${y}L${toolX} 490"/><path d="M${cx} ${cy}L${x} ${y}"/><a href="#project-${p.index}" data-project="${p.index}" aria-label="${esc(p.title)}"><circle cx="${x}" cy="${y}" r="${p.kind==='fork'?8:12}"/><title>${esc(p.title)}</title></a>`;}).join('')+`<a href="#chapter-${o+1}" data-route="${o+1}"><circle class="galaxy-core" cx="${cx}" cy="${cy}" r="31"/><text x="${cx}" y="${cy+5}">${['NIMA','ALIREZA','MATIN'][o]}</text></a>`;
- }).join('')}${[['Python',120],['JavaScript',350],['HTML',580]].map(([tool,x])=>`<a href="#garage" data-galaxy-tool="${tool}"><rect x="${x-55}" y="475" width="110" height="33" rx="16"/><text x="${x}" y="496">${tool}</text></a>`).join('')}</svg></div><details class="studio-details"><summary>${tx('فهرست متنیِ دسترس‌پذیر گره‌ها','Accessible text list of nodes')}</summary>${listProjects(A.projects.filter(p=>p.kind!=='featured'))}</details>`);
-}
-function labView(){
- show(13,`<div class="lab-grid"><section><h3>${tx('مدل سه‌بعدی زنده','Live 3D object')}</h3><div class="cube-scene"><div id="labCube" class="lab-cube">${['VI','CODE','CREATE','BUILD','CREW','CITY'].map(s=>`<span>${s}</span>`).join('')}</div></div>${field(tx('چرخش افقی','Horizontal rotation'),'<input id="cubeY" type="range" min="-180" max="180" value="-25">')}${field(tx('چرخش عمودی','Vertical rotation'),'<input id="cubeX" type="range" min="-80" max="80" value="-20">')}</section><section><h3>${tx('ابزار واقعی قالب‌بندی JSON','Working JSON formatter')}</h3><label class="studio-field"><span>JSON</span><textarea id="jsonInput" dir="ltr" spellcheck="false">{"crew":["Nima","Alireza","Matin"],"city":"Vice"}</textarea></label>${btn('اعتبارسنجی و قالب‌بندی','Validate & format','data-studio="formatJSON"')}<pre id="jsonOutput" aria-live="polite"></pre></section></div>${btn('دموی جست‌وجوی محلی','Try local search','data-feature="10"')}${note(tx('این نمونه‌ها واقعاً در مرورگر اجرا می‌شوند؛ مدل هوش مصنوعی یا سرور شبیه‌سازی نمی‌شود.','These demos run in your browser. No AI inference or server execution is simulated.'))}`);
-}
 function qrView(){
  show(14,`<div class="qr-grid">${A.members.map(m=>`<article><img src="./assets/${m.id}-qr.png" alt="QR — ${esc(t(m.name))}"><h3>${esc(t(m.name))}</h3><a class="studio-button" download="${m.id}-pass.png" href="./assets/${m.id}-qr.png">${tx('ذخیرهٔ QR','Save QR')} ↓</a><a href="${memberPage(m.id)}" target="_blank" rel="noopener noreferrer">${tx('بازکردن صفحه','Open page')} ↗</a></article>`).join('')}</div>${note(tx('هر QR بخش همان عضو را در سایت مشترک گنگستران شهر باز می‌کند.','Each QR opens that member’s section on the shared Gangsters of the City website.'))}`);
-}
-function terminalView(){
- show(16,`<div class="terminal" dir="ltr"><div id="terminalLog" role="log" aria-live="polite"><p>VICE OS / LOCAL PORTFOLIO TERMINAL</p><p>${tx('برای راهنما help را بنویس.','Type help to begin.')}</p></div><form id="terminalForm"><label for="terminalInput">crew@vice:~$</label><input id="terminalInput" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120" aria-label="${tx('دستور ترمینال','Terminal command')}"><button type="submit">↵</button></form></div>${note(tx('ترمینالِ راهبری سایت است، نه پوستهٔ سیستم؛ هیچ دستوری روی سرور اجرا نمی‌شود.','A site-navigation terminal, not a system shell. No commands run on a server.'))}`);
-}
-function runCommand(command){
- const log=$('#terminalLog'),cmd=command.trim().toLowerCase();if(cmd==='clear'){log.replaceChildren();return;}
- const line=document.createElement('p');line.textContent='$ '+command;log.append(line);
- const result=document.createElement('div');
- if(cmd==='help')result.textContent='help · team · projects [query] · contact · map · garage · lab · goto 0–7 · clear';
- else if(cmd==='team')result.innerHTML=A.members.map((m,i)=>`<button data-route="${i+1}">${esc(t(m.name))} / @${m.handle} ↗</button>`).join('');
- else if(cmd==='contact')result.innerHTML=A.members.map(m=>`<a href="mailto:${m.email}">${m.email}</a>`).join('');
- else if(cmd==='projects'||cmd.startsWith('projects ')){const q=cmd.slice(8).trim();result.innerHTML=listProjects(A.projects.filter(p=>`${p.title} ${p.tech}`.toLowerCase().includes(q)));}
- else if(/^goto [0-7]$/.test(cmd)){A.close();A.go(Number(cmd.slice(-1)));return;}
- else if(['map','garage','lab'].includes(cmd)){openFeature({map:0,garage:3,lab:13}[cmd]);return;}
- else result.textContent=tx('دستور شناخته نشد. help را امتحان کن.','Unknown command. Try help.');
- log.append(result);if(log.children.length>60)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;
 }
 function accessibilityView(){
  show(17,`${field(tx('اندازهٔ متن خواندنی','Reading text size'),`<select data-setting="font"><option value="100">100%</option><option value="115">115%</option><option value="130">130%</option></select>`)}${field(tx('کنتراست بیشتر','High contrast'),`<input type="checkbox" data-setting="contrast" ${settings.contrast?'checked':''}>`)}${field(tx('شدت نورهای تزئینی','Decorative light intensity'),`<input type="range" min="0" max="100" data-setting="effects" value="${settings.effects}"><output data-level="effects">${settings.effects}%</output>`)}<div class="studio-actions">${btn('توقف / ادامهٔ حرکت','Pause / resume motion','data-studio="toggleMotion"')}${btn('ورود به حالت سبک','Switch to light mode','data-studio="lightMode"')}${btn('بازنشانی تنظیمات ظاهری','Reset display preferences','data-studio="resetDisplay"')}</div>${note(tx('ترجیح کاهش حرکت سیستم همیشه رعایت می‌شود. همهٔ کنترل‌ها با کیبورد قابل استفاده‌اند.','System reduced-motion preferences always take priority. Controls support keyboard use.'))}`);$('[data-setting="font"]').value=String(settings.font);
@@ -194,8 +153,6 @@ function onClick(e){
  case 'policePreview':if(A.state().frozen||matchMedia('(prefers-reduced-motion:reduce)').matches){A.toast(tx('حرکت متوقف است.','Motion is paused.'));break;}A.close();$('#policeDrive').classList.remove('driving');void $('#policeDrive').offsetWidth;$('#policeDrive').classList.add('driving');clearTimeout(carTimer);carTimer=setTimeout(()=>$('#policeDrive').classList.remove('driving'),1100);break;
  case 'playAudio':A.playAudio();syncCityAudio(true);setTimeout(audioStatus,200);break;
  case 'muteAudio':A.stopAudio();syncCityAudio(false);audioStatus();break;
- case 'formatJSON':try{$('#jsonOutput').textContent=JSON.stringify(JSON.parse($('#jsonInput').value),null,2);}catch{$('#jsonOutput').textContent=tx('JSON نامعتبر است؛ ساختار و علامت‌ها را بررسی کن.','Invalid JSON. Check the structure and punctuation.');}break;
- case 'exhibitNow':settings.exhibit=true;save();A.close();exhibitLast=Date.now()-settings.idle*1000-1;exhibitElapsed=0;A.go((A.state().active+1)%8);A.wake();break;
  case 'toggleMotion':A.toggleMotion();break;
  case 'lightMode':A.close();A.switchMode('lite');break;
  case 'resetDisplay':Object.assign(settings,{font:100,contrast:false,effects:80,holo:true});save();applySettings();openFeature(17);break;
@@ -207,13 +164,10 @@ function onInput(e){
  const el=e.target;
  if(el.dataset.setting){settingChange(el);}
  if(el.id==='projectSearch')updateSearch();
- if(el.id==='compareRange')$('.compare').style.setProperty('--split',el.value+'%');
- if(el.id==='cubeX'||el.id==='cubeY')$('#labCube').style.transform=`rotateX(${$('#cubeX').value}deg) rotateY(${$('#cubeY').value}deg)`;
 }
 function onChange(e){if(e.target.dataset.setting)settingChange(e.target);if(['searchOwner','searchKind'].includes(e.target.id))updateSearch();if(e.target.id==='timelineOwner')updateTimeline();}
 function settingChange(el){const key=el.dataset.setting;if(!(key in settings))return;settings[key]=el.type==='checkbox'?el.checked:el.tagName==='SELECT'&&key==='sky'?el.value:Number(el.value);const output=$(`[data-level="${key}"]`);if(output)output.textContent=settings[key]+'%';save();applySettings();A.wake();}
 function onSubmit(e){
- if(e.target.id==='terminalForm'){e.preventDefault();const el=$('#terminalInput');runCommand(el.value);if(el.isConnected)el.value='';}
  if(e.target.id==='briefForm'){e.preventDefault();const d=new FormData(e.target),service=services.find(s=>s[0]===d.get('service')),m=A.members[Number(d.get('recipient'))];const text=[tx('درخواست همکاری با تیم Vice Odyssey','Collaboration request — Vice Odyssey'),`${tx('نام','Name')}: ${d.get('client')||'—'}`,`${tx('موضوع','Topic')}: ${d.get('topic')}`,`${tx('خدمت','Service')}: ${tx(service[1],service[2])}`,`${tx('زمان‌بندی','Timeline')}: ${d.get('timeline')||'—'}`,`${tx('بودجه','Budget')}: ${d.get('budget')||'—'}`,'',d.get('details')].join('\n');$('#briefText').value=text;$('#briefDownload').href='data:text/plain;charset=utf-8,'+encodeURIComponent(text);$('#briefResult').hidden=false;$('#briefMail').href=`mailto:${m.email}?subject=${encodeURIComponent(d.get('topic'))}&body=${encodeURIComponent(text)}`;$('#briefTelegram').href=`https://t.me/share/url?url=${encodeURIComponent(memberPage(m.id))}&text=${encodeURIComponent(text)}`;$('#briefResult').scrollIntoView({block:'nearest',behavior:'smooth'});}
 }
 async function copyBrief(){const el=$('#briefText');try{await navigator.clipboard.writeText(el.value);A.toast(tx('متن کپی شد.','Brief copied.'));}catch{el.focus();el.select();A.toast(tx('متن انتخاب شد؛ با گزینهٔ Copy کپی کن.','Text selected. Use Copy to copy it.'));}}
