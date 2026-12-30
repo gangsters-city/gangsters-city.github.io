@@ -1,0 +1,43 @@
+name: Website improvement
+description: Suggest a useful improvement to the crew website.
+title: "[Website improvement]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        پیشنهاد بهبود سایت / Website improvement
+        Suggestions are public and are not project bookings or private support requests.
+        پیشنهادها عمومی‌اند؛ این فرم رزرو پروژه یا درخواست پشتیبانی خصوصی نیست.
+        Do not include passwords, tokens or personal contact details.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / بخش مرتبط
+      options:
+        - Mobile usability / استفاده در موبایل
+        - Accessibility / دسترس‌پذیری
+        - Loading and scrolling / بارگذاری و اسکرول
+        - Content and projects / محتوا و پروژه‌ها
+        - Other / سایر
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: Problem or need / مشکل یا نیاز
+      description: Explain who is affected and what is currently difficult.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement / پیشنهاد شما
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Success criteria / معیار موفقیت
+      description: Describe an observable result that would show the improvement works.
+    validations:
+      required: true
