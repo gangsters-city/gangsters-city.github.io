@@ -30,7 +30,7 @@ body:
   - type: input
     id: environment
     attributes:
-      label: Device and browser / دستگاه و مرورگر
+      label: Device and browser / دستگاه  مرورگر
       placeholder: "Example: Android 14, Chrome 131, light mode"
     validations:
       required: true
